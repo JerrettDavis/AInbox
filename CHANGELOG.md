@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.2.22 - 2026-12-16
+
+### Other
+- bump the cargo-dependencies group across 1 directory with 3 updates (#52) (4f2280f)
+
 ## v0.2.17 - 2026-08-05
 
 ### Other
