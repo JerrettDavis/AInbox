@@ -41,19 +41,6 @@ def git(*args: str) -> str:
     ).strip()
 
 
-def try_git(*args: str) -> str | None:
-    try:
-        return subprocess.check_output(
-            ["git", *args],
-            cwd=REPO_ROOT,
-            text=True,
-            encoding="utf-8",
-            stderr=subprocess.DEVNULL,
-        ).strip()
-    except subprocess.CalledProcessError:
-        return None
-
-
 def read_current_version() -> str:
     cargo_toml = (REPO_ROOT / "Cargo.toml").read_text(encoding="utf-8")
     match = re.search(r'^version\s*=\s*"([^"]+)"', cargo_toml, re.MULTILINE)
@@ -70,7 +57,9 @@ def ensure_semver(version: str, source: str) -> None:
 
 
 def last_release_tag() -> str | None:
-    return try_git("describe", "--tags", "--match", "v[0-9]*.[0-9]*.[0-9]*", "--abbrev=0")
+    tags = git("tag", "--list").splitlines()
+    versions = [(tuple(map(int, tag[1:].split("."))), tag) for tag in tags if TAG_RE.fullmatch(tag)]
+    return max(versions)[1] if versions else None
 
 
 def commit_range(last_tag: str | None) -> str:
@@ -145,7 +134,9 @@ def calculate_next_version(current_version: str, release_type: str | None, last_
     if last_tag is None:
         return current_version
 
-    major, minor, patch = (int(part) for part in current_version.split("."))
+    current = tuple(map(int, current_version.split(".")))
+    released = tuple(map(int, last_tag[1:].split(".")))
+    major, minor, patch = max(current, released)
     if release_type == "major":
         return f"{major + 1}.0.0"
     if release_type == "minor":

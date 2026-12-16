@@ -63,10 +63,10 @@ jobs:
             *) echo "Invalid SemVer tag: $TAG" >&2; exit 1 ;;
           esac
           if git rev-parse "$TAG" >/dev/null 2>&1; then
-            echo "Tag $TAG already exists locally."
-          else
-            git tag "$TAG"
+            echo "Tag $TAG already exists; refusing to publish an existing tag." >&2
+            exit 1
           fi
+          git tag "$TAG"
 
       - name: Push release tag
         if: steps.prepare.outputs.released == 'true'
