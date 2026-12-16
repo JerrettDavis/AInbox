@@ -6,6 +6,8 @@ on:
       - main
     tags:
       - "v*.*.*"
+  schedule:
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 concurrency:
@@ -15,9 +17,10 @@ concurrency:
 jobs:
   prepare-release:
     name: Prepare release
-    if: github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]'
+    if: github.ref == 'refs/heads/main' && (github.actor != 'github-actions[bot]' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     permissions:
+      actions: write
       contents: write
     outputs:
       release_created: ${{ steps.prepare.outputs.released }}
@@ -107,6 +110,14 @@ jobs:
           else
             echo "::warning::Could not push metadata branch '$branch'. The $TAG release (binaries/packages) is unaffected; sync Cargo.toml/plugin manifests to main manually."
           fi
+
+      - name: Validate reconciled main
+        if: steps.prepare.outputs.released == 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run validate.yml --ref main
+          gh workflow run codeql.yml --ref main
 
   build-native:
     name: Build native package (${{ matrix.label }})
