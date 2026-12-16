@@ -2,6 +2,37 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.2.19 - 2026-12-16
+
+### Fixes
+- prevent reuse of detached release tags (#53) (88d0d94)
+
+### Other
+- bump clap (#49) (f5f65c9)
+- bump github/codeql-action (#50) (e87da32)
+- bump the cargo-dependencies group with 2 updates (#47) (013ee03)
+- bump @types/bun in /channel in the npm-dependencies group (#48) (0fda153)
+- bump github/codeql-action (#46) (1795596)
+- bump uuid (#45) (dc25027)
+- bump uuid (#42) (4634b25)
+- bump github/codeql-action (#43) (27084e7)
+- run macos-14 matrix legs on macos-15 image (#44) (da46f99)
+- auto-merge non-major Dependabot updates (a840966)
+- bump uuid (#39) (f08b571)
+- bump the github-actions-dependencies group with 2 updates (#40) (cf4866a)
+- bump the npm-dependencies group in /channel with 2 updates (#41) (475cda3)
+- bump the npm-dependencies group in /channel with 3 updates (#38) (348eedc)
+- use bun ecosystem for dependabot channel directory (#37) (007cdce)
+- bump the cargo-dependencies group across 1 directory with 2 updates (#35) (9018e1a)
+- bump github/codeql-action (#36) (6041d77)
+- bump github/codeql-action (#34) (2262d7d)
+- bump github/codeql-action (#32) (712b681)
+- bump clap in the cargo-dependencies group (#30) (8d59c00)
+- bump github/codeql-action (#31) (fa880b0)
+- bump uuid (#27) (5ace424)
+- bump github/codeql-action (#29) (0bce893)
+- bump github/codeql-action (#28) (bc0e8a5)
+
 ## v0.2.17 - 2026-08-05
 
 ### Other
