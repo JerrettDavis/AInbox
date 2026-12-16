@@ -1,7 +1,10 @@
 import importlib.util
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -59,6 +62,50 @@ class ReleasePrepareTests(unittest.TestCase):
 
         with self.assertRaises(RuntimeError):
             release_prepare.calculate_next_version("1.2.0", "patch", "main")
+
+    def test_latest_release_tag_includes_detached_tags_and_uses_semver_order(self):
+        with patch.object(release_prepare, "git", return_value="v0.2.9\nv0.2.18\nv0.2.19-rc.1\n"):
+            self.assertEqual("v0.2.18", release_prepare.last_release_tag())
+
+    def test_next_version_advances_from_newer_published_tag(self):
+        self.assertEqual(
+            "0.2.19",
+            release_prepare.calculate_next_version("0.2.17", "patch", "v0.2.18"),
+        )
+        self.assertEqual(
+            "0.4.0",
+            release_prepare.calculate_next_version("0.3.0", "minor", "v0.2.18"),
+        )
+
+    def test_detached_release_tag_excludes_already_released_commits(self):
+        with tempfile.TemporaryDirectory() as directory:
+            def git(*args):
+                subprocess.run(
+                    ["git", "-c", "user.name=Test", "-c", "user.email=test@example.com", *args],
+                    cwd=directory,
+                    check=True,
+                    capture_output=True,
+                )
+
+            git("init", "--quiet")
+            git("commit", "--allow-empty", "-m", "fix: first change", "--quiet")
+            git("tag", "v0.2.17")
+            git("commit", "--allow-empty", "-m", "chore(release): v0.2.18", "--quiet")
+            git("tag", "v0.2.18")
+            git("switch", "--quiet", "--detach", "HEAD^")
+            git("commit", "--allow-empty", "-m", "fix: later change", "--quiet")
+
+            with patch.object(release_prepare, "REPO_ROOT", Path(directory)):
+                tag = release_prepare.last_release_tag()
+                commits = release_prepare.collect_commits(tag)
+            self.assertEqual("v0.2.18", tag)
+            self.assertEqual(["fix: later change"], [commit.subject for commit in commits])
+            self.assertEqual(
+                "0.2.19",
+                release_prepare.calculate_next_version(
+                    "0.2.17", release_prepare.highest_release_type(commits), tag
+                ),
+            )
 
     def test_highest_release_type_defaults_normal_commits_to_patch(self):
         commits = release_prepare.parse_log_records("abc123\x1fdocs: update README\x1f\x1e")
