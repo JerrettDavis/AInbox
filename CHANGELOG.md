@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.2.21 - 2026-12-16
+
+### Fixes
+- reconcile releases after bot auto-merges (#56) (ac1be00)
+
+### Other
+- bump github/codeql-action (#51) (c150584)
+
 ## v0.2.17 - 2026-08-05
 
 ### Other
