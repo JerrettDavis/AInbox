@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.2.20 - 2026-12-16
+
+### Fixes
+- use supported macOS ARM runner for releases (#55) (5c6d7a1)
+
 ## v0.2.17 - 2026-08-05
 
 ### Other
