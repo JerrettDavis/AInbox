@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.2.23 - 2026-12-21
+
+### Other
+- bump the npm-dependencies group in /channel with 3 updates (#57) (ffb8930)
+
 ## v0.2.17 - 2026-08-05
 
 ### Other
