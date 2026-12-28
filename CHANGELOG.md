@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.2.24 - 2026-12-28
+
+### Other
+- bump uuid (#58) (eca85dd)
+
 ## v0.2.17 - 2026-08-05
 
 ### Other
